@@ -10,7 +10,7 @@ Personal accessibility project: can a Windows PC webcam (NexiGo) be the camera i
 - The Pixel 11 Pro XL does not declare external camera support and lists only its 2 built-in cameras, so a USB webcam on the phone is practically ruled out too (not tested with real hardware).
 - Practical option today: phone on a stand beside the webcam, existing scrcpy workflow.
 
-Baseline: Android 17 (patch 2026-12-05), Gboard 18.8.4, scrcpy v5.1.
+Baseline: Android 17 (patch 2026-12-05), Gboard 18.8.4, [scrcpy v5.1](https://github.com/Genymobile/scrcpy/releases/tag/v5.1).
 
 ## Documents
 - [docs/research/feasibility-report.md](docs/research/feasibility-report.md): objective, intended architecture, findings with sources, Android permission barriers, device diagnostics, candidate evaluation, verified vs inferred vs untested.
