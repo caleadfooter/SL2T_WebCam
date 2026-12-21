@@ -60,3 +60,10 @@ Read-only check while the webcam was attached and working in that app:
 Conclusion: Android does not expose the webcam through Camera2, so Gboard SL2T cannot use it. This confirms the earlier assessment (dedicated-app access only). No reopening condition is met; the project stays parked. Device identifiers (USB vendor/product IDs, bus paths) were deliberately not recorded here.
 
 The app also offers an IP camera server and live push. Those send video to other devices; they do not feed Gboard on the phone.
+
+## User-side checks and feedback, 2026-12-21
+
+- Gboard settings check: Maverick looked through Gboard on the Pixel 11 and found no SL2T-specific options, only general Gboard settings. There is no user-facing way to choose a camera or an external source for SL2T.
+- Feedback sent: Maverick sent feedback to Google through Gboard asking for external camera support (not only the phone cameras). The wording and account details are deliberately not recorded here.
+
+Reopening trigger: a Gboard or Android release note, or a Gboard setting, that adds external camera support for SL2T. Re-check the baseline table above when a new Gboard or Android build arrives.
