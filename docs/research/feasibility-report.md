@@ -85,16 +85,30 @@ P1 (only if camera.external is present, needs clearance): hardware test of the N
 P2 (no phone change at all): reposition the phone on a stand beside the webcam, and use scrcpy's existing display mirror only to see the phone screen. This uses existing supported features and is the only option that works today.
 Separate alternative, not a replacement: running a PC-side sign recognition product on the webcam. Different product, different accuracy.
 
-## 11. Determination (updated 2026-12-21, after all three reviews)
-Basis: public documentation and AOSP/scrcpy source only, cross-checked by three independent reviewers. Nothing was tested on the phone and the read-only phone checks have not been run, so every statement about the Pixel's own firmware or Gboard's behavior is unverified.
+## 11. Phone checks (run 2026-12-21, read-only, approved by Maverick)
+Run with the platform-tools `adb.exe` (37.0.4, same version as the running server) bundled in the local scrcpy folder: `getprop` (4 build properties), `pm list features`, `dumpsys package` for Gboard, `dumpsys virtualdevice`, and a filtered `dumpsys media.camera`. Nothing was installed, changed, or plugged in. Device serial/address and unrelated package lists are not recorded.
 
-| Route | Determination | Confidence | What would change it |
+| Check | Result |
+|---|---|
+| Device / OS | Pixel 11 Pro XL, Android 17 (SDK 37), security patch 2026-12-05 |
+| `android.hardware.camera.external` | **Not declared.** Declared camera features: camera, camera.any, camera.front, camera.autofocus, camera.concurrent, level.full, capabilities (manual sensor, manual post processing, raw), flash |
+| `android.hardware.usb.host` | Declared (USB host mode exists) |
+| `android.software.companion_device_setup` | Declared |
+| Camera devices seen by the camera service | **2**, both internal HAL devices: back and front. No external camera device |
+| Gboard | version 18.8.4 (versionCode 176125094), installed from Play as an updated **system app** in the product partition, **not** a privileged app; holds the normal `android.permission.CAMERA` |
+| `dumpsys virtualdevice` | 0 active virtual devices |
+
+What this establishes: the Pixel does not declare Android's external-camera feature, and the camera service lists only the built-in front and back cameras. Gboard is a normal system app using ordinary camera permission, so it sees the same cameras any app sees.
+What it does not establish: whether a UVC webcam plugged in would be enumerated anyway (not tested; the missing feature flag makes it unlikely), and how Gboard chooses between cameras (still unverified; Google documents only the front camera).
+
+## 12. Determination (updated 2026-12-21, after the full source report and the phone checks)
+| Route | Determination | Confidence | Basis |
 |---|---|---|---|
-| Windows webcam streamed over the network and registered as a virtual camera for Gboard SL2T (non-root companion app, scrcpy extension, WebRTC/RTSP, OBS Virtual Camera) | **NO-GO** | High (verified in source by three reviewers) | Google making virtual cameras available to ordinary apps. A code comment (b/489071771, Android 17 branch, single source) says the permission check will be replaced by an ownership check, but creating the virtual device would still need a hidden system companion role |
-| scrcpy as the transport (camera or virtual display) | **NO-GO** | High | A PC-to-phone camera feature in scrcpy; none exists, PR #7140 is the opposite direction (PC output) |
-| NexiGo USB webcam plugged into the Pixel (external camera) | **UNDETERMINED / HOLD** | Low (unverified) | Phone checks: `pm list features` shows `android.hardware.camera.external`, and a hardware test shows Gboard accepts the external camera. Costs the phone's single USB-C port (charging) |
-| Keep the phone on a stand beside the webcam, mirror with the existing scrcpy workflow | **GO** (no engineering needed) | High | n/a |
-| Run a PC-side sign recognition product on the webcam (separate product, not SL2T) | **OPTIONAL ALTERNATIVE** | n/a | Needs its own evaluation |
+| Streamed Windows webcam registered as a virtual camera for Gboard SL2T (companion app, WebRTC/RTSP, OBS Virtual Camera) | **NO-GO** | High | Android 17 source: `CREATE_VIRTUAL_DEVICE` is required and held only by hidden system roles; the PC companion profile cannot create virtual devices; 0 virtual devices on the phone |
+| scrcpy as the transport (camera or virtual display) | **NO-GO** | High | scrcpy v5.1 media flows phone to PC only; `--new-display` is a plain VirtualDisplay |
+| NexiGo USB webcam plugged into the Pixel | **NO-GO (practically)** | Moderate to high | Pixel does not declare `camera.external` and exposes only 2 internal cameras; Google documents only the front camera for Gboard. Not tested with a real UVC device |
+| Phone on a stand beside the webcam, existing scrcpy workflow | **GO** | High | No engineering needed |
+| PC-side sign recognition product on the webcam (separate product, not SL2T) | **Optional alternative** | n/a | Needs its own evaluation |
 
-Open questions that stay open: how Gboard picks its camera; camera visibility by device in Android 17 CameraService; Android 16 profile parity; the b/489071771 ownership comment.
+Open and unverified: how Gboard selects its camera; camera visibility by device in Android 17 CameraService; Android 16 profile parity; the b/489071771 ownership-check comment (single source, could change the permission model in a future release).
 Maverick makes the final decision. Nothing was implemented.
