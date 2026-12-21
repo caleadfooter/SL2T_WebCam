@@ -26,6 +26,9 @@ Reopen if any of these becomes true (check the stated evidence, do not rely on a
 4. **Google introduces native desktop SL2T or a supported integration API**, for example a Windows or web version of sign-to-text, or a documented API or intent for supplying video frames.
 5. **New evidence contradicts the current findings**, for example a reproducible case where a non-privileged app obtains a virtual camera on a stock Pixel, or the Pixel exposing an external camera in `dumpsys media.camera` with a real UVC device.
 
+## Evidence reviewed since parking
+- 2026-12-21: 2024 YouTube USB webcam demonstration (UniqueTutorials). Uses a dedicated USB Camera app over OTG, not Camera2 exposure; does not meet any reopening condition. See report section 8.
+
 ## Outstanding questions
 - How does Gboard SL2T choose its camera (lens facing, default-device context, acceptance of virtual or external cameras)?
 - Does a virtual camera belonging to a virtual device appear to apps running on another display or the default device (Android 17 camera service visibility rules)?

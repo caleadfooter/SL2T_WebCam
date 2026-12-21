@@ -88,10 +88,22 @@ The PC-as-bridge design is option C/F: capture and streaming on the PC side are 
 **Documented limitation or inference (DL/H):** virtual-device creation APIs are system-only (inferred from hidden APIs and permission gating; a vendor build could differ); Gboard uses default-device camera context so a virtual camera tied to another virtual device would not be visible in a scrcpy virtual display (H); MediaPipe Holistic probably runs on downscaled frames, so 1080p60 is not a requirement of SL2T (H, undocumented); any stream route adds latency and compression artifacts (H).
 **Untested or unverified (U):** how Gboard selects its camera (lens facing, default-device context, acceptance of a virtual or external camera); camera visibility by device ID in the Android 17 camera service; Android 16 profile-allowlist parity; whether a real UVC webcam would be enumerated by the Pixel; the b/489071771 ownership-check change; whether SL2T can be used with a camera resolution or frame rate other than the front camera's.
 
-## 8. Performance and accessibility notes
+## 8. Reviewed external evidence: 2024 USB webcam demonstration (2026-12-21)
+Reviewed: YouTube "How to connect any Webcam with Android Smartphones and Tablets ?" by UniqueTutorials, uploaded 2024-02-02, 3:21 long (https://www.youtube.com/watch?v=l7phXWW2gKs). Question: is the external webcam reached through a dedicated USB camera app, or through Android's standard Camera2 framework, and does that justify reopening the direct USB webcam question?
+
+What could be verified (V): the page title, the channel description (generic tutorial text, no device or app named), and YouTube's AI-generated summary, which says the video uses an OTG adapter and specific Android settings, then has the viewer "install the USB Camera application and configure the necessary permissions to capture video and photos". No caption text was retrievable and the video was not watched, so the exact app, the phone model and the Android version are not confirmed (U). The AI summary is a secondary source and can be wrong.
+
+Assessment:
+- **Access path (H, based on the summary):** a dedicated third-party "USB Camera" app talking to the webcam over USB OTG. That is a UVC driver inside the app (UsbManager plus its own UVC code), not the webcam appearing in Android's camera service. This matches the Android camera team's statement (via Radar) that a UVC webcam needs your own UVC driver in the app unless the device implements the external-camera HAL.
+- **Not Camera2 exposure:** nothing in the evidence shows the webcam listed as a Camera2/CameraX camera ID. If it had been, a normal camera app would have worked and no special "USB Camera" app would be needed.
+- **Relevance to Gboard SL2T:** none for opening the question. Gboard reads cameras from the Android camera service (documented front camera only); an app-private UVC feed is invisible to Gboard, and the demo gives no phone model, no Android 17 and no Pixel behavior. On this phone `camera.external` is not declared and only 2 internal cameras exist (section 5).
+- **Determination:** the direct USB webcam route stays **practically NO-GO**; the project stays parked. This evidence does not meet any reopening condition in [../REOPENING.md](../REOPENING.md); it does confirm that USB webcams on phones normally work only inside dedicated apps.
+- **What it would take to change this:** a real UVC webcam attached to the Pixel showing up as a camera ID in `dumpsys media.camera` or in a stock camera app. That needs a hardware test, which is not authorized.
+
+## 9. Performance and accessibility notes
 - No source gives the input resolution or frame rate Gboard processes, so the 1080p60 target cannot be tied to a requirement.
 - SL2T needs hands, fingers, face and upper body in frame; the Google help page documents the front camera framing.
 - Translation happens on Google servers using key points, not video (V), so the project's "no cloud processing" preference cannot be met by SL2T itself.
 
-## 9. Outstanding questions
+## 10. Outstanding questions
 The open questions and the exact validation steps to run if circumstances change are in [../REOPENING.md](../REOPENING.md).
