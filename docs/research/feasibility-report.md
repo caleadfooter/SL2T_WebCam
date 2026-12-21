@@ -85,9 +85,16 @@ P1 (only if camera.external is present, needs clearance): hardware test of the N
 P2 (no phone change at all): reposition the phone on a stand beside the webcam, and use scrcpy's existing display mirror only to see the phone screen. This uses existing supported features and is the only option that works today.
 Separate alternative, not a replacement: running a PC-side sign recognition product on the webcam. Different product, different accuracy.
 
-## 11. Go / No-Go
-- Webcam-as-virtual-camera for Gboard SL2T without root: **NO-GO** (blocked by a system-only permission; V).
-- Native USB webcam on the Pixel: **HOLD** pending P0 results (U).
-- Existing workflow improvement (phone placement): available now with no engineering.
-Maverick makes the final decision. Nothing was implemented.
+## 11. Determination (updated 2026-12-21, after all three reviews)
+Basis: public documentation and AOSP/scrcpy source only, cross-checked by three independent reviewers. Nothing was tested on the phone and the read-only phone checks have not been run, so every statement about the Pixel's own firmware or Gboard's behavior is unverified.
 
+| Route | Determination | Confidence | What would change it |
+|---|---|---|---|
+| Windows webcam streamed over the network and registered as a virtual camera for Gboard SL2T (non-root companion app, scrcpy extension, WebRTC/RTSP, OBS Virtual Camera) | **NO-GO** | High (verified in source by three reviewers) | Google making virtual cameras available to ordinary apps. A code comment (b/489071771, Android 17 branch, single source) says the permission check will be replaced by an ownership check, but creating the virtual device would still need a hidden system companion role |
+| scrcpy as the transport (camera or virtual display) | **NO-GO** | High | A PC-to-phone camera feature in scrcpy; none exists, PR #7140 is the opposite direction (PC output) |
+| NexiGo USB webcam plugged into the Pixel (external camera) | **UNDETERMINED / HOLD** | Low (unverified) | Phone checks: `pm list features` shows `android.hardware.camera.external`, and a hardware test shows Gboard accepts the external camera. Costs the phone's single USB-C port (charging) |
+| Keep the phone on a stand beside the webcam, mirror with the existing scrcpy workflow | **GO** (no engineering needed) | High | n/a |
+| Run a PC-side sign recognition product on the webcam (separate product, not SL2T) | **OPTIONAL ALTERNATIVE** | n/a | Needs its own evaluation |
+
+Open questions that stay open: how Gboard picks its camera; camera visibility by device in Android 17 CameraService; Android 16 profile parity; the b/489071771 ownership comment.
+Maverick makes the final decision. Nothing was implemented.
