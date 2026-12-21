@@ -1,19 +1,25 @@
 # SL2T_WebCam
 
-Personal accessibility project: could a PC webcam be the camera input for Gboard Sign-to-Text (SL2T) on a Pixel 11, so signing toward the desktop webcam works without repositioning the phone?
+**Status: Research complete, blocked by platform limitations (2026-12-21). Parked, not abandoned.**
 
-## Status (determination updated 2026-12-21)
-Research only. Development, testing and deployment are on hold until the owner clears them.
+Personal accessibility project: can a Windows PC webcam (NexiGo) be the camera input for Gboard Sign-to-Text (SL2T) on a Pixel 11 Pro XL, so signing toward the desktop works without repositioning the phone? The intended design is wireless: webcam on the PC, video over the local network to the phone, phone phone stays on wireless ADB and scrcpy.
 
-**Finding:** a non-root way to present a streamed Windows webcam to Gboard SL2T as a camera is blocked. Android's virtual camera registration needs `android.permission.CREATE_VIRTUAL_DEVICE`, which only hidden system roles hold, and scrcpy has no PC-to-phone camera channel. Phone checks (2026-12-21) also show the Pixel 11 Pro XL does not declare external camera support and exposes only its 2 built-in cameras, so a USB webcam on the phone is practically ruled out too. The practical option today is a phone stand beside the webcam.
+## Determination: NO-GO under current constraints
+- A streamed Windows webcam cannot be registered as a camera for Gboard without `android.permission.CREATE_VIRTUAL_DEVICE`, which only hidden system roles hold. No PC-side software changes that.
+- scrcpy has no PC-to-phone camera channel (its camera mode and video flow go phone to PC).
+- The Pixel 11 Pro XL does not declare external camera support and lists only its 2 built-in cameras, so a USB webcam on the phone is practically ruled out too (not tested with real hardware).
+- Practical option today: phone on a stand beside the webcam, existing scrcpy workflow.
+
+Baseline: Android 17 (patch 2026-12-05), Gboard 18.8.4, scrcpy v5.1.
 
 ## Documents
-- [docs/research/feasibility-report.md](docs/research/feasibility-report.md): consolidated feasibility report (verified findings, candidate comparison, diagram, Android security analysis, blockers, proof-of-concept plan, Go/No-Go).
+- [docs/research/feasibility-report.md](docs/research/feasibility-report.md): objective, intended architecture, findings with sources, Android permission barriers, device diagnostics, candidate evaluation, verified vs inferred vs untested.
 - [docs/research/scrcpy-aosp-source-report.md](docs/research/scrcpy-aosp-source-report.md): detailed scrcpy and Android source review with commit references.
+- [docs/REOPENING.md](docs/REOPENING.md): dated technical baseline, conditions that would justify reopening, outstanding questions and validation steps.
 
-## Rules for this project
-- Read-only research until cleared. No rooting, no bootloader unlock, no custom ROM, no bypassing camera permissions.
-- Camera traffic stays on the local network; no recordings without authorization.
-- Evidence tags in reports: Verified, Documented limitation, Engineering hypothesis, Unverified assumption.
-
-
+## Project rules
+- Documentation and read-only research only until Maverick clears further work. No development or device testing is in progress.
+- No root, no bootloader unlock, no custom ROM, no privileged permission bypass, no experimental installation without approval.
+- Camera traffic would stay on the local network; no recordings without authorization.
+- Keep device identifiers (serials, IP addresses, network details) out of this repository.
+- Evidence tags: Verified, Documented limitation, Inference/hypothesis, Untested.
