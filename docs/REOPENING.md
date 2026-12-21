@@ -46,3 +46,17 @@ Rules: stay read-only until Maverick approves each step; no root, no bootloader 
 
 ## Practical option today
 Place the phone on a stand beside the webcam and keep the existing scrcpy workflow. No engineering is needed.
+
+## Hardware observation, 2026-12-21 (read-only)
+
+Maverick attached a USB webcam (NexiGo N960E class, FHD) to the Pixel 11 Pro XL over OTG. The "USB Camera" Play Store app streams it correctly, so the app carries its own UVC driver.
+
+Read-only check while the webcam was attached and working in that app:
+
+- `dumpsys media.camera`: still 2 camera devices (both normal, back/front). No third camera ID appeared.
+- No `android.hardware.camera.external` feature declared.
+- 0 active virtual devices.
+
+Conclusion: Android does not expose the webcam through Camera2, so Gboard SL2T cannot use it. This confirms the earlier assessment (dedicated-app access only). No reopening condition is met; the project stays parked. Device identifiers (USB vendor/product IDs, bus paths) were deliberately not recorded here.
+
+The app also offers an IP camera server and live push. Those send video to other devices; they do not feed Gboard on the phone.
