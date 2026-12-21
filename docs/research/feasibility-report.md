@@ -112,3 +112,11 @@ What it does not establish: whether a UVC webcam plugged in would be enumerated 
 
 Open and unverified: how Gboard selects its camera; camera visibility by device in Android 17 CameraService; Android 16 profile parity; the b/489071771 ownership-check comment (single source, could change the permission model in a future release).
 Maverick makes the final decision. Nothing was implemented.
+
+## 13. Clarification: the PC as the bridge (owner, 2026-12-21)
+The intended design is that the NexiGo stays on the Windows PC (so its drivers are never needed on Android) and the PC sends video to the phone over the network. That is the "streamed webcam" route already evaluated above, so the determination does not change.
+- Capture on the PC is easy: the NexiGo is a normal Windows camera, and OBS Virtual Camera, WebRTC or RTSP can carry it. Compression and latency are the only cost.
+- The blocker is the last hop, on the phone: Gboard reads only cameras the Android camera service lists (2 built-in cameras today). Adding a camera for a received stream means registering a virtual camera, which needs `CREATE_VIRTUAL_DEVICE` (hidden system roles only) and a virtual device (0 exist; the PC companion profile cannot create one). No driver or transport choice on the PC side removes this.
+- scrcpy cannot be the bridge: its video channel is phone to PC, and its control channel carries input only.
+- Only ways around it need a different phone-side authority (a system or privileged app, root, or Google adding a supported path), all excluded by the project rules or outside our control.
+
